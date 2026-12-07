@@ -1,15 +1,11 @@
-const C = 'mala-v2';
-const F = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())
-));
-// network-first: fresh while online, cached copy when offline
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request)
-      .then(r => { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./')))
-  );
-});
+// The demo has moved to https://mala.heretogether.in/. This worker retires the old one: it clears the demo's
+// cached copy, unregisters itself, and sends any open window to the real app, so an installed demo does not
+// keep showing the old version offline.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) await caches.delete(k);
+  await self.registration.unregister();
+  for (const c of await self.clients.matchAll({ type: 'window' })) {
+    try { await c.navigate('https://mala.heretogether.in/'); } catch {}
+  }
+})()));

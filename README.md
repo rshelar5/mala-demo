@@ -1,4 +1,7 @@
-# Mala
+# Mala (demo, retired)
+
+**Mala has moved to https://mala.heretogether.in/.** This page now redirects there, and its service worker clears the old cached demo. The original demo is in this repository's history.
+
 
 A mantra chanting counter. One screen, mobile first, works offline.
 
